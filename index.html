@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slika v besedilo</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#4fc1b4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Besedilo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="claude:search" content="Orodje za prepoznavanje besedila (OCR): fotografiraš ali naložiš sliko strani iz knjige ali drugega besedila, stran ga prepozna in ga izpiše v polje, od koder ga kopiraš. Podpira slovenščino s šumniki, angleščino, nemščino in hrvaščino, združevanje vrstic v odstavke in zbiranje več strani. Nežen svetlo turkizen vmesnik z turkiznimi, mehko zaobljenimi gumbi in drobnim cvetom v glavi, s samodejnim kopiranjem prepoznanega besedila.">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf7f5,#0d2422);--ink:light-dark(#1f4f4b,#dff3f0);--soft:light-dark(#5f8b86,#8fbdb7);--line:light-dark(#c4e6e1,#24504b);--card:light-dark(#ffffff,#123230);--hi:light-dark(#4fc1b4,#5fd0c3);--hiInk:#ffffff;--blush:light-dark(#f6d6d6,#5a3a40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+button,select,label.btn{font:inherit;font-size:16px;min-height:44px;border-radius:999px;cursor:pointer}
+button:focus-visible,select:focus-visible,label.btn:focus-within,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;align-items:center;gap:14px;margin:6px 0 8px}
+header svg{flex:none;width:56px;height:56px}
+h1{font:700 clamp(32px,6vw,46px)/1.05 Quicksand,Nunito,sans-serif;margin:0}
+h1 mark{background:none;color:var(--hi)}
+.lead{color:var(--soft);margin:0 0 20px;max-width:60ch}
+</style>
+<header><svg viewBox="0 0 56 56" aria-hidden="true"><g fill="none" stroke-width="2.2" stroke-linecap="round"><g stroke="var(--hi)"><ellipse cx="28" cy="16" rx="6" ry="10"/><ellipse cx="28" cy="40" rx="6" ry="10"/><ellipse cx="16" cy="28" rx="10" ry="6"/><ellipse cx="40" cy="28" rx="10" ry="6"/></g></g><circle cx="28" cy="28" r="5" fill="var(--blush)"/></svg><h1>Slika v <mark>besedilo</mark></h1></header>
+<p class="lead">Fotografiraj stran iz knjige ali izberi sliko. Besedilo se prepozna kar v tvojem brskalniku, nato ga popraviš in kopiraš.</p>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pane{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:0 6px 24px light-dark(#1f4f4b14,#0004);display:flex;flex-direction:column;gap:12px}
+.pane h2{font:700 20px/1.2 Quicksand,Nunito,sans-serif;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 20px;min-height:48px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600}
+.btn.main{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.btn[disabled]{opacity:.45;cursor:default}
+select{padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.drop{position:relative;border:2px dashed var(--line);border-radius:20px;min-height:260px;display:grid;place-items:center;overflow:hidden;background:var(--bg)}
+.drop.over{border-color:var(--hi)}
+.drop p{color:var(--soft);text-align:center;padding:16px;margin:0}
+.drop canvas{max-width:100%;max-height:60vh;display:block}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--hi);transition:width .2s}
+.status{font-size:14px;color:var(--soft);min-height:1.5em}
+textarea{width:100%;min-height:340px;flex:1;resize:vertical;border:1px solid var(--line);border-radius:20px;padding:16px;font:17px/1.6 Nunito,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--hi)}
+.toast{font-size:15px;font-weight:700;color:var(--hi)}
+.btn.pulse{animation:p 1.2s ease-in-out 3}@keyframes p{50%{transform:scale(1.06)}}
+</style>
+<div class="grid">
+  <section class="pane">
+    <h2>1. Slika</h2>
+    <div class="row">
+      <label class="btn main">Fotografiraj<input id="cam" type="file" accept="image/*" capture="environment"></label>
+      <label class="btn">Izberi sliko<input id="pick" type="file" accept="image/*"></label>
+      <button class="btn" id="rot" disabled title="Zavrti za 90°">Zavrti ↻</button>
+    </div>
+    <div class="drop" id="drop"><p>Sem povleci sliko ali jo prilepi (Ctrl+V).<br>Na telefonu tapni »Fotografiraj«.</p></div>
+    <div class="row">
+      <select id="lang" aria-label="Jezik besedila">
+        <option value="slv+eng">Slovenščina (+ angleščina)</option>
+        <option value="slv">Samo slovenščina</option>
+        <option value="eng">Angleščina</option>
+        <option value="deu">Nemščina</option>
+        <option value="hrv">Hrvaščina</option>
+      </select>
+      <button class="btn main" id="go" disabled>Prepoznaj besedilo</button>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="status" id="status">Prvič se naložijo jezikovni podatki (nekaj MB), potem gre hitreje.</div>
+  </section>
+
+  <section class="pane">
+    <h2>2. Besedilo</h2>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="join" checked> Združi vrstice v odstavke</label>
+      <label class="chk"><input type="checkbox" id="append"> Dodaj kot novo stran</label>
+      <label class="chk"><input type="checkbox" id="auto" checked> Samodejno kopiraj</label>
+    </div>
+    <textarea id="out" placeholder="Tukaj se prikaže prepoznano besedilo. Lahko ga tudi popraviš."></textarea>
+    <div class="row">
+      <button class="btn main" id="copy">Kopiraj besedilo</button>
+      <button class="btn" id="clear">Počisti</button>
+      <span class="toast" id="toast" aria-live="polite"></span>
+    </div>
+  </section>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const drop=$('drop'),go=$('go'),rot=$('rot'),out=$('out'),status=$('status'),prog=$('prog');
+let img=null,angle=0,canvas=null,worker=null,workerLang=null,busy=false;
+
+function setStatus(t,p){status.textContent=t;if(p!=null)prog.style.width=Math.round(p*100)+'%'}
+
+function loadFile(f){
+  if(!f||!f.type.startsWith('image/'))return;
+  const url=URL.createObjectURL(f);
+  const im=new Image();
+  im.onload=()=>{img=im;angle=0;draw();go.disabled=false;rot.disabled=false;setStatus('Slika naložena. Tapni »Prepoznaj besedilo«.',0)};
+  im.onerror=()=>setStatus('Te slike ni bilo mogoče odpreti. Poskusi JPG ali PNG.',0);
+  im.src=url;
+}
+
+function draw(){
+  const max=2400,s=Math.min(1,max/Math.max(img.width,img.height));
+  const w=Math.round(img.width*s),h=Math.round(img.height*s),side=angle%180!==0;
+  canvas=canvas||document.createElement('canvas');
+  canvas.width=side?h:w;canvas.height=side?w:h;
+  const c=canvas.getContext('2d');
+  c.save();c.translate(canvas.width/2,canvas.height/2);c.rotate(angle*Math.PI/180);
+  c.drawImage(img,-w/2,-h/2,w,h);c.restore();
+  drop.innerHTML='';drop.appendChild(canvas);
+}
+
+function prepared(){
+  // sivinska slika z več kontrasta pomaga pri prepoznavi
+  const c2=document.createElement('canvas');c2.width=canvas.width;c2.height=canvas.height;
+  const x=c2.getContext('2d');x.drawImage(canvas,0,0);
+  const d=x.getImageData(0,0,c2.width,c2.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){let g=.299*a[i]+.587*a[i+1]+.114*a[i+2];g=(g-128)*1.35+128;g=g<0?0:g>255?255:g;a[i]=a[i+1]=a[i+2]=g}
+  x.putImageData(d,0,0);return c2;
+}
+
+function tidy(t){
+  t=t.replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').trim();
+  if(!$('join').checked)return t;
+  return t.split(/\n\s*\n/).map(p=>p.replace(/(\p{L})-\n(\p{Ll})/gu,'$1$2').replace(/\n/g,' ').replace(/ {2,}/g,' ')).join('\n\n');
+}
+
+async function getWorker(lang){
+  if(worker&&workerLang===lang)return worker;
+  if(worker){await worker.terminate();worker=null}
+  worker=await Tesseract.createWorker(lang,1,{logger:m=>{
+    const labels={'loading tesseract core':'Nalagam program','initializing tesseract':'Pripravljam','loading language traineddata':'Nalagam jezik','initializing api':'Pripravljam','recognizing text':'Berem besedilo'};
+    setStatus((labels[m.status]||m.status)+' … '+Math.round((m.progress||0)*100)+' %',m.progress||0);
+  }});
+  workerLang=lang;return worker;
+}
+
+async function run(){
+  if(!canvas||busy)return;
+  if(typeof Tesseract==='undefined'){setStatus('Program za prepoznavo se ni naložil. Preveri povezavo in osveži stran.',0);return}
+  busy=true;go.disabled=true;
+  try{
+    const w=await getWorker($('lang').value);
+    const {data}=await w.recognize(prepared());
+    const t=tidy(data.text||'');
+    if($('append').checked&&out.value.trim())out.value=out.value.trim()+'\n\n'+t;else out.value=t;
+    out.dispatchEvent(new Event('input',{bubbles:true}));
+    setStatus(t?'Končano. Natančnost približno '+Math.round(data.confidence)+' %.':'Besedila nisem našel. Poskusi ostrejšo sliko ali jo zavrti.',1);
+    if(t&&$('auto').checked)await copyText(true);
+  }catch(e){setStatus('Napaka pri prepoznavi: '+(e&&e.message||e),0)}
+  busy=false;go.disabled=false;
+}
+
+for(const id of['cam','pick'])$(id).addEventListener('change',e=>{loadFile(e.target.files[0]);e.target.value=''});
+rot.addEventListener('click',()=>{angle=(angle+90)%360;draw()});
+go.addEventListener('click',run);
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');loadFile(e.dataTransfer.files[0])});
+addEventListener('paste',e=>{for(const it of e.clipboardData?.items||[])if(it.type.startsWith('image/')){loadFile(it.getAsFile());break}});
+async function copyText(auto){
+  const toast=$('toast'),b=$('copy');b.classList.remove('pulse');
+  try{await navigator.clipboard.writeText(out.value);toast.textContent='Kopirano ✓';setTimeout(()=>toast.textContent='',3000)}
+  catch{if(auto){toast.textContent='Tapni »Kopiraj besedilo«';void b.offsetWidth;b.classList.add('pulse')}else{out.focus();out.select();toast.textContent='Besedilo je označeno – izberi Kopiraj'}}
+}
+$('copy').addEventListener('click',()=>copyText(false));
+$('clear').addEventListener('click',()=>{out.value='';out.dispatchEvent(new Event('input',{bubbles:true}))});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#out,#join,#append,#auto,#lang').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
+</body>
+</html>
